@@ -14,6 +14,8 @@ import time
 import urllib.error
 import urllib.request
 
+from car_wrap.whales.health import health_check
+
 LOG = logging.getLogger('hl-watch')
 API = 'https://api.hyperliquid.xyz/info'
 D = Decimal
@@ -242,20 +244,6 @@ def run(config, state_dir, once=False, announce=False, dry_run=False):
             LOG.info('Read cycle complete: %d/%d wallets', ok,len(config['wallets']))
             return ok == len(config['wallets'])
         time.sleep(config['poll_seconds'])
-
-
-def health_check(state_dir):
-    """Read-only probe: require a successful cycle and a bounded delivery queue."""
-    try:
-        db=sqlite3.connect('file:'+str(state_dir/'state.sqlite3')+'?mode=ro',uri=True)
-        with db:
-            row=db.execute("SELECT value FROM meta WHERE key='last_success'").fetchone()
-            oldest=db.execute('SELECT MIN(created_ms) FROM outbox WHERE sent_ms IS NULL').fetchone()[0]
-        db.close()
-        now_ms=int(time.time()*1000)
-        return bool(row and now_ms-int(row[0]) < 180000 and (oldest is None or now_ms-oldest < 300000))
-    except (OSError,sqlite3.Error,ValueError):
-        return False
 
 
 def main():

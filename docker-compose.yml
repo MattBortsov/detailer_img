@@ -257,13 +257,13 @@ services:
       storage-init:
         condition: service_completed_successfully
     mem_limit: 128m
-    cpus: 0.10
+    cpus: 0.25
     ulimits: *no-core-dumps
     logging: *default-logging
     healthcheck:
-      test: ["CMD", "python", "-m", "car_wrap.whales.main", "--health-check"]
+      test: ["CMD", "python", "-m", "car_wrap.whales.health"]
       interval: 30s
-      timeout: 5s
+      timeout: 20s
       retries: 5
       start_period: 90s
 
