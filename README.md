@@ -46,3 +46,40 @@ The current Hetzner host has 3.7 GiB RAM and no swap. ClamAV documents a
 configuration disables concurrent database reload and database load-testing
 to reduce peaks, but swap or a larger server is required before treating this
 host as production-safe.
+
+## Daily Telegram statistics
+
+Daily administrator reports are disabled by default. The `daily-stats` service
+only starts when explicitly enabled:
+
+```bash
+docker compose --profile daily-stats up -d daily-stats
+```
+
+To disable a previously enabled service, run `docker compose stop daily-stats`.
+Website registration notifications use a separate service and are unaffected.
+
+## Hyperliquid wallet alerts
+
+The `whale-watch` service observes the three public addresses in
+`src/car_wrap/whales/config.json` every 30 seconds. It reports position opens,
+increases, partial reductions, closes and reversals through the existing
+`@detailer_img_bot` to the owner's private chat. `WHALE_TELEGRAM_CHAT_ID` optionally
+overrides the recipient; no new token or paid API is required.
+
+The first start establishes a baseline without replaying historical trades.
+Executions from the same action are grouped within a polling cycle. Position
+changes use signed coin quantities, not price-driven dollar valuations. The
+service only sends messages; the existing bot receiver is unaffected.
+
+SQLite cursors, deduplication and pending deliveries persist in the separate
+`whale_watch_data` volume. Restarts resume from saved cursors. Hyperliquid exposes
+only the latest 10,000 fills per address, so an extended outage may leave history
+unavailable. Telegram delivery is at least once: an interrupted acknowledgement
+can rarely cause a repeated notification. Spot trades are excluded.
+
+Push to `main` runs the wallet regression tests in CI and then the existing CD
+deploys the new image and waits for the monitor health check. A startup message
+is queued after successful reads for all wallets. Container logs omit tokens.
+The monitor receives only the Telegram token and recipient, without database or
+image-generation credentials, and opens no inbound ports.

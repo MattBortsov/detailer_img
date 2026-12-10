@@ -1,0 +1,9 @@
+{
+  "poll_seconds": 30,
+  "bot_username": "detailer_img_bot",
+  "wallets": [
+    {"label": "A", "address": "0xacb66d1996501bcc82a0e7819c9e041599f5efbd"},
+    {"label": "B", "address": "0xba5d9cc840745aeeeeedac5712e32f13ab8ea352"},
+    {"label": "C", "address": "0x28bbaaa5b431ed61ea6a9b3394f76616e00cfca6"}
+  ]
+}

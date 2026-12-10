@@ -142,8 +142,10 @@ services:
       - -g
       - "10001"
       - /var/lib/car-wrap/custom-colors
+      - /var/lib/car-wrap/whale-watch
     volumes:
       - custom_color_data:/var/lib/car-wrap/custom-colors
+      - whale_watch_data:/var/lib/car-wrap/whale-watch
     networks:
       - backend
     restart: "no"
@@ -235,8 +237,39 @@ services:
     ulimits: *no-core-dumps
     logging: *default-logging
 
+  whale-watch:
+    <<: *app-image
+    command: ["python", "-m", "car_wrap.whales.main", "--announce"]
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${WHALE_TELEGRAM_CHAT_ID:-715709681}
+    volumes:
+      - whale_watch_data:/var/lib/car-wrap/whale-watch
+    networks:
+      - edge
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+    mem_limit: 128m
+    cpus: 0.10
+    ulimits: *no-core-dumps
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "python", "-m", "car_wrap.whales.main", "--health-check"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
   daily-stats:
     <<: *app-image
+    profiles: ["daily-stats"]
     command: ["python", "-m", "car_wrap.stats.main"]
     restart: unless-stopped
     init: true
@@ -362,6 +395,7 @@ volumes:
   clamav_database:
   clamav_socket:
   custom_color_data:
+  whale_watch_data:
 
 networks:
   backend:

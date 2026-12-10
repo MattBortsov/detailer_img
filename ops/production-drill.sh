@@ -36,11 +36,11 @@ wait_healthy() {
 blogger_before="$(blogger_running)"
 (( blogger_before >= 2 )) || fail "Blogger Bot baseline is not healthy"
 
-for service in api bot daily-stats relay worker postgres redis nginx; do
+for service in api bot whale-watch relay worker postgres redis nginx; do
   count="$(compose ps -q "$service" | awk 'NF {count++} END {print count+0}')"
   [[ "$count" == "1" ]] || fail "singleton count failed: $service"
 done
-for service in postgres redis clamav api nginx; do
+for service in postgres redis clamav api nginx whale-watch; do
   wait_healthy "$service"
 done
 

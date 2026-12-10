@@ -47,13 +47,18 @@ jobs:
       - name: Test frontend behavior
         run: npm test
 
+      - name: Test wallet alert detection and delivery
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -p test_whale_monitor.py -v
+
       - name: Validate production Compose
         shell: bash
         run: |
           set -Eeuo pipefail
           docker compose config --quiet
-          docker compose config --format json |
+          docker compose --profile daily-stats config --format json |
             python3 -c 'import json, sys; config = json.load(sys.stdin); networks = config["services"]["daily-stats"]["networks"]; assert "backend" in networks and "edge" in networks, "daily-stats requires database and Telegram egress networks"'
+          docker compose config --format json |
+            python3 -c 'import json, sys; service = json.load(sys.stdin)["services"]["whale-watch"]; assert "edge" in service["networks"]; assert not service.get("ports"); assert set(service["environment"]) == {"TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"}; assert service.get("healthcheck")'
 
       - name: Build production image
         run: docker build --tag detailer-img:ci .
