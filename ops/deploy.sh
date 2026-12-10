@@ -25,7 +25,7 @@ rollback() {
 }
 trap rollback ERR
 
-"${OPS_DIR}/preflight.sh"
+PREFLIGHT_PRUNE_BUILD_CACHE=true "${OPS_DIR}/preflight.sh"
 compose pull postgres redis clamav nginx
 compose build --pull
 compose up -d --remove-orphans

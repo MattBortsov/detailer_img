@@ -47,6 +47,12 @@ if [[ -r /proc/meminfo ]]; then
 fi
 
 available_kib="$(df -Pk "$PROJECT_ROOT" | awk 'NR == 2 {print $4}')"
+if (( available_kib < 5 * 1024 * 1024 )) && \
+    [[ "${PREFLIGHT_PRUNE_BUILD_CACHE:-false}" == "true" ]]; then
+  status "Free disk" "reclaiming unused build cache older than 24 hours"
+  docker builder prune --force --filter 'until=24h'
+  available_kib="$(df -Pk "$PROJECT_ROOT" | awk 'NR == 2 {print $4}')"
+fi
 (( available_kib >= 5 * 1024 * 1024 )) || fail "at least 5 GiB disk is required"
 status "Free disk" "ok"
 
