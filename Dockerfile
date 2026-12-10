@@ -23,6 +23,7 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src
 
 RUN apt-get update \
+    && apt-get upgrade --yes \
     && apt-get install --yes --no-install-recommends libheif1 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 carwrap \

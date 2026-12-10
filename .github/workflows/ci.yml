@@ -63,6 +63,9 @@ jobs:
       - name: Build production image
         run: docker build --tag detailer-img:ci .
 
+      - name: Verify image-processing compatibility
+        run: docker run --rm -v "$PWD/tests:/tests:ro" detailer-img:ci python -m unittest discover -s /tests -p test_image_runtime.py -v
+
       - name: Reject high-severity runtime vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
